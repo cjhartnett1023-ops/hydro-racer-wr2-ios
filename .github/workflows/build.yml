@@ -1,0 +1,37 @@
+name: Build IPA
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: "Hydro Racer WR2/src"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Pods
+        run: pod install
+
+      - name: Build App
+        run: |
+          xcodebuild -workspace "Hydro Racer WR2.xcworkspace" \
+            -scheme "Hydro Racer WR2" \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO
+
+      - name: Create IPA
+        run: |
+          mkdir -p Payload
+          cp -r "build/Build/Products/Release-iphoneos/Hydro Racer WR2.app" Payload/
+          zip -r HydroRacerWR2.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: HydroRacerWR2-IPA
+          path: "Hydro Racer WR2/src/HydroRacerWR2.ipa"
